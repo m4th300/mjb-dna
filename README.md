@@ -30,7 +30,7 @@ The complete design system specification. Contains:
 - CSS custom properties implementation
 - Pre-publish checklist
 
-### `brand-identity.html`
+### `index.html`
 Interactive HTML reference — the design system rendered live in the browser. Includes color swatches, typography specimens, spacing tokens, and component states. Use it as a visual reference when building or reviewing any MJb output.
 
 ### `brand-style.md`
