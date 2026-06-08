@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MJb — Brand Identity System</title>
+  <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@400,500,600,700,800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --canvas:        #F9F5EF;
+      --canvas-deep:   #F0EAE0;
+      --canvas-subtle: #E8E0D4;
+      --ink-1: #0D0C0B;
+      --ink-2: #5A5550;
+      --ink-3: #9E9890;
+      --ink-4: #C8C2BA;
+      --vermeil:  #C0392B;
+      --emeraude: #1E8449;
+      --ambre:    #C49A00;
+      --cobalt:   #2471A3;
+      --font-sans: "Cabinet Grotesk", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", monospace;
+      --sidebar: 260px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--canvas);
+      color: var(--ink-1);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.5;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: var(--sidebar);
+      min-height: 100vh;
+      background: var(--canvas-deep);
+      border-right: 1px solid var(--canvas-subtle);
+      position: fixed;
+      top: 0; left: 0;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .sb-brand {
+      padding: 36px 28px 28px;
+      border-bottom: 1px solid var(--canvas-subtle);
+    }
+
+    .sb-wordmark {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--ink-1);
+    }
+    .sb-wordmark span { color: var(--vermeil); }
+
+    .sb-sub {
+      font-size: 11px;
+      color: var(--ink-3);
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      margin-top: 6px;
+    }
+
+    .sb-nav { padding: 20px 0 40px; }
+
+    .sb-group {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      padding: 16px 28px 6px;
+    }
+
+    .sb-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 28px;
+      color: var(--ink-2);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: color 0.12s, background 0.12s;
+      position: relative;
+    }
+
+    .sb-link .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--ink-4);
+      flex-shrink: 0;
+      transition: background 0.12s;
+    }
+
+    .sb-link:hover { color: var(--ink-1); background: var(--canvas-subtle); }
+    .sb-link:hover .dot { background: var(--ink-3); }
+
+    .sb-link.active { color: var(--active-accent, var(--vermeil)); font-weight: 600; }
+    .sb-link.active .dot { background: var(--active-accent, var(--vermeil)); }
+    .sb-link.active::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 50%;
+      transform: translateY(-50%);
+      width: 3px; height: 18px;
+      background: var(--active-accent, var(--vermeil));
+      border-radius: 0 2px 2px 0;
+      transition: background 0.3s ease;
+    }
+
+    /* ── CONTENT ── */
+    .content {
+      margin-left: var(--sidebar);
+      flex: 1;
+      padding: 72px 72px 120px;
+      max-width: calc(var(--sidebar) + 880px);
+    }
+
+    /* ── SECTION ANATOMY ── */
+    .section { padding-bottom: 96px; border-bottom: 1px solid var(--canvas-subtle); margin-bottom: 96px; }
+    .section:last-child { border-bottom: none; margin-bottom: 0; }
+
+    .s-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--active-accent, var(--vermeil));
+      margin-bottom: 16px;
+    }
+
+    /* ── SECTION ACCENT SYSTEM ── */
+    /* Each section has a data-accent that drives its color tokens */
+    [data-accent="vermeil"]  { --section-accent: var(--vermeil); }
+    [data-accent="emeraude"] { --section-accent: var(--emeraude); }
+    [data-accent="ambre"]    { --section-accent: var(--ambre); }
+    [data-accent="cobalt"]   { --section-accent: var(--cobalt); }
+
+    [data-accent] .s-tag    { color: var(--section-accent); }
+    [data-accent] .tm-name  { color: var(--section-accent); }
+    [data-accent] .sp-token { color: var(--section-accent); }
+    [data-accent] .sp-bar   { background: color-mix(in srgb, var(--section-accent) 15%, var(--canvas)); }
+    [data-accent] .sp-row:hover .sp-bar { background: color-mix(in srgb, var(--section-accent) 28%, var(--canvas)); }
+    [data-accent] .g-col    { background: color-mix(in srgb, var(--section-accent) 12%, var(--canvas)); color: var(--section-accent); }
+    [data-accent] .accent-card:focus-visible { outline-color: var(--section-accent); }
+    [data-accent] .tbl td.mono { color: var(--section-accent); }
+    [data-accent] .code-prop   { color: var(--section-accent); }
+    [data-accent] .inp:focus   { border-color: var(--section-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--section-accent) 14%, transparent); }
+    [data-accent] .accent-demo { color: var(--section-accent); }
+    [data-accent] .voice-pill  { border-color: var(--section-accent); color: var(--section-accent); background: color-mix(in srgb, var(--section-accent) 6%, transparent); }
+    [data-accent] .chart-accent { background: var(--section-accent) !important; }
+    [data-accent] .legend-accent { background: var(--section-accent) !important; }
+
+    .s-title {
+      font-size: 56px;
+      font-weight: 800;
+      letter-spacing: -0.028em;
+      line-height: 1.0;
+      color: var(--ink-1);
+      margin-bottom: 20px;
+    }
+
+    .s-lead {
+      font-size: 17px;
+      color: var(--ink-2);
+      line-height: 1.65;
+      max-width: 580px;
+      margin-bottom: 56px;
+    }
+
+    h3.sub {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink-1);
+      letter-spacing: -0.01em;
+      margin: 48px 0 16px;
+    }
+    h3.sub:first-of-type { margin-top: 0; }
+
+    hr.div { border: none; border-top: 1px solid var(--canvas-subtle); margin: 40px 0; }
+
+    /* ── OVERVIEW ── */
+    .hero-title {
+      font-size: 88px;
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 0.92;
+      color: var(--ink-1);
+      margin-bottom: 8px;
+    }
+    .hero-title em { color: var(--vermeil); font-style: normal; }
+
+    .voice-strip {
+      display: flex;
+      gap: 12px;
+      margin: 40px 0 48px;
+      flex-wrap: wrap;
+    }
+
+    .voice-pill {
+      padding: 9px 18px;
+      border: 1.5px solid var(--vermeil);
+      color: var(--vermeil);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      border-radius: 2px;
+      background: color-mix(in srgb, var(--vermeil) 6%, transparent);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .meta-card {
+      background: var(--canvas-deep);
+      border: 1px solid var(--canvas-subtle);
+      border-radius: 4px;
+      padding: 24px;
+    }
+
+    .meta-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin-bottom: 8px;
+    }
+
+    .meta-value {
+      font-size: 14px;
+      color: var(--ink-1);
+      font-weight: 500;
+      line-height: 1.5;
+    }
+
+    /* ── COLORS ── */
+    .swatch-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 32px; }
+
+    .swatch {
+      flex: 1;
+      min-width: 100px;
+      cursor: pointer;
+      transition: transform 0.15s cubic-bezier(0.25,1,0.5,1);
+    }
+    .swatch:hover { transform: translateY(-4px); }
+
+    .swatch-block {
+      height: 64px;
+      border-radius: 3px;
+      border: 1px solid rgba(0,0,0,0.08);
+      margin-bottom: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .swatch-copied {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #fff;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .swatch:hover .swatch-copied { opacity: 1; }
+
+    .swatch-name { font-size: 12px; font-weight: 700; color: var(--ink-1); }
+    .swatch-hex  { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+    .swatch-role { font-size: 11px; color: var(--ink-3); margin-top: 1px; }
+
+    .accent-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-bottom: 48px;
+    }
+
+    .accent-card {
+      border-radius: 5px;
+      overflow: hidden;
+      border: 1px solid var(--canvas-subtle);
+      cursor: pointer;
+      transition: transform 0.15s cubic-bezier(0.25,1,0.5,1);
+    }
+    .accent-card:hover { transform: translateY(-4px); }
+
+    .accent-top {
+      height: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.88);
+      letter-spacing: 0.02em;
+    }
+
+    .accent-body { padding: 18px 20px; background: var(--canvas-deep); }
+    .accent-name { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .accent-role { font-size: 12px; color: var(--ink-2); line-height: 1.5; }
+    .accent-wcag {
+      display: inline-block;
+      margin-top: 10px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 2px;
+      background: var(--canvas-subtle);
+      color: var(--ink-2);
+    }
+
+    .chart-bar {
+      display: flex;
+      height: 44px;
+      border-radius: 3px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .chart-seg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .legend {
+      display: flex;
+      gap: 28px;
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .legend-item { display: flex; align-items: center; gap: 8px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 2px; }
+
+    /* ── TYPOGRAPHY ── */
+    .type-card {
+      background: var(--canvas-deep);
+      border: 1px solid var(--canvas-subtle);
+      border-radius: 5px;
+      padding: 32px;
+      margin-bottom: 16px;
+    }
+
+    .type-meta-row {
+      display: flex;
+      gap: 16px;
+      align-items: baseline;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--canvas-subtle);
+    }
+
+    .tm-name { font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--section-accent, var(--vermeil)); }
+    .accent-demo { color: var(--section-accent, var(--vermeil)); }
+    .code-prop   { color: var(--section-accent, var(--vermeil)); }
+    .tm-spec { font-family: var(--font-mono); font-size: 10px; color: var(--ink-3); }
+
+    .weight-block {
+      background: var(--canvas-deep);
+      border: 1px solid var(--canvas-subtle);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .weight-row {
+      display: flex;
+      align-items: baseline;
+      gap: 24px;
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--canvas-subtle);
+      font-size: 24px;
+    }
+    .weight-row:last-child { border-bottom: none; }
+
+    .weight-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-3);
+      min-width: 80px;
+      font-weight: 400;
+    }
+
+    /* ── SPACING ── */
+    .sp-table { width: 100%; }
+
+    .sp-row {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--canvas-subtle);
+    }
+    .sp-row:last-child { border-bottom: none; }
+
+    .sp-token { font-family: var(--font-mono); font-size: 11px; color: var(--section-accent, var(--vermeil)); min-width: 96px; }
+    .sp-val   { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); min-width: 40px; }
+
+    .sp-bar-wrap { flex: 1; }
+    .sp-bar {
+      height: 20px;
+      background: color-mix(in srgb, var(--cobalt) 15%, var(--canvas));
+      border-radius: 2px;
+      transition: background 0.15s;
+    }
+    .sp-row:hover .sp-bar { background: color-mix(in srgb, var(--cobalt) 28%, var(--canvas)); }
+
+    .sp-desc { font-size: 11px; color: var(--ink-3); min-width: 160px; text-align: right; }
+
+    /* ── GRID ── */
+    .grid-demo {
+      background: var(--canvas-deep);
+      border: 1px solid var(--canvas-subtle);
+      border-radius: 5px;
+      padding: 28px;
+      margin-bottom: 32px;
+    }
+
+    .g12 {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+
+    .g-col {
+      height: 28px;
+      background: color-mix(in srgb, var(--cobalt) 12%, var(--canvas));
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 8px;
+      color: var(--cobalt);
+      font-weight: 600;
+    }
+
+    .g-spans {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 6px;
+      margin-top: 16px;
+    }
+
+    .g-block {
+      border-radius: 3px;
+      padding: 10px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.9);
+      text-align: center;
+    }
+
+    /* ── TABLE ── */
+    .tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .tbl th {
+      text-align: left;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      padding: 0 0 10px;
+      border-bottom: 1.5px solid var(--canvas-subtle);
+    }
+    .tbl td {
+      padding: 13px 0;
+      border-bottom: 1px solid var(--canvas-subtle);
+      color: var(--ink-1);
+      vertical-align: middle;
+    }
+    .tbl tr:last-child td { border-bottom: none; }
+    .tbl td.mono { font-family: var(--font-mono); font-size: 12px; color: var(--section-accent, var(--vermeil)); padding-right: 16px; }
+    .tbl td.r { text-align: right; font-family: var(--font-mono); color: var(--ink-2); }
+
+    /* ── COMPONENTS ── */
+    .comp-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin-bottom: 16px;
+    }
+
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+    .btn {
+      padding: 11px 22px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.15s cubic-bezier(0.25,1,0.5,1);
+    }
+
+    .btn-p { background: var(--vermeil); color: var(--canvas); }
+    .btn-p:hover { background: #a8312a; transform: translateY(-1px); box-shadow: 0 4px 14px color-mix(in srgb, var(--vermeil) 35%, transparent); }
+    .btn-p:active { transform: translateY(0); }
+
+    .btn-s { background: transparent; color: var(--ink-1); border: 1.5px solid var(--ink-4); }
+    .btn-s:hover { border-color: var(--ink-2); background: var(--canvas-deep); }
+
+    .btn-j { background: var(--emeraude); color: var(--canvas); }
+    .btn-j:hover { background: #196b3c; transform: translateY(-1px); }
+
+    .btn-g { background: transparent; color: var(--cobalt); border: 1.5px solid var(--cobalt); }
+    .btn-g:hover { background: color-mix(in srgb, var(--cobalt) 8%, transparent); }
+
+    .btn:disabled { opacity: 0.38; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+
+    /* Cards */
+    .card-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--canvas-deep);
+      border: 1px solid var(--canvas-subtle);
+      border-radius: 5px;
+      padding: 24px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .card:hover { border-color: var(--ink-4); box-shadow: 0 4px 20px rgba(13,12,11,0.07); }
+
+    .card-bar { width: 28px; height: 3px; border-radius: 2px; margin-bottom: 14px; }
+    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .card-text  { font-size: 13px; color: var(--ink-2); line-height: 1.6; }
+
+    /* Inputs */
+    .input-stack { display: flex; flex-direction: column; gap: 14px; max-width: 380px; }
+
+    .inp-label { font-size: 12px; font-weight: 600; color: var(--ink-2); display: block; margin-bottom: 5px; }
+
+    .inp {
+      width: 100%;
+      padding: 11px 14px;
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      background: var(--canvas);
+      border: 1.5px solid var(--ink-4);
+      border-radius: 3px;
+      color: var(--ink-1);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .inp:focus { border-color: var(--vermeil); box-shadow: 0 0 0 3px color-mix(in srgb, var(--vermeil) 14%, transparent); }
+    .inp.err { border-color: #B03A2E; box-shadow: 0 0 0 3px rgba(176,58,46,0.1); }
+    .inp.ok  { border-color: var(--emeraude); box-shadow: 0 0 0 3px color-mix(in srgb, var(--emeraude) 14%, transparent); }
+
+    .inp-hint { font-size: 11.5px; margin-top: 4px; }
+    .inp-hint.err { color: #B03A2E; }
+    .inp-hint.ok  { color: var(--emeraude); }
+
+    /* Badges */
+    .badge-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge { padding: 4px 12px; border-radius: 2px; font-size: 11px; font-weight: 700; letter-spacing: 0.03em; }
+    .b-v { background: color-mix(in srgb, var(--vermeil) 10%, var(--canvas)); color: var(--vermeil); }
+    .b-e { background: color-mix(in srgb, var(--emeraude) 10%, var(--canvas)); color: var(--emeraude); }
+    .b-a { background: color-mix(in srgb, var(--ambre) 12%, var(--canvas)); color: #8B6800; }
+    .b-c { background: color-mix(in srgb, var(--cobalt) 10%, var(--canvas)); color: var(--cobalt); }
+    .b-n { background: var(--canvas-subtle); color: var(--ink-2); }
+
+    /* ── REGISTERS ── */
+    .reg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+    .reg-card {
+      padding: 28px;
+      border-radius: 5px;
+      border: 1px solid var(--canvas-subtle);
+      background: var(--canvas-deep);
+    }
+    .reg-card.brand { border-top: 3px solid var(--vermeil); }
+    .reg-card.product { border-top: 3px solid var(--cobalt); }
+
+    .reg-name { font-size: 18px; font-weight: 800; letter-spacing: -0.01em; margin-bottom: 2px; }
+    .reg-sub  { font-size: 11px; color: var(--ink-3); margin-bottom: 20px; letter-spacing: 0.02em; }
+
+    .reg-list { list-style: none; font-size: 13px; color: var(--ink-2); line-height: 2.0; }
+    .reg-list li::before { content: '→ '; color: var(--ink-4); font-weight: 700; }
+
+    .slides-card {
+      margin-top: 20px;
+      padding: 24px;
+      background: var(--canvas-deep);
+      border: 1px solid var(--canvas-subtle);
+      border-radius: 5px;
+      border-left: 3px solid var(--cobalt);
+    }
+
+    /* ── ANTI-PATTERNS ── */
+    .ap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    .ap-card {
+      padding: 24px;
+      border-radius: 5px;
+      border: 1px solid;
+    }
+    .ap-card.bad  { background: rgba(176,58,46,0.04); border-color: rgba(176,58,46,0.2); }
+    .ap-card.good { background: color-mix(in srgb, var(--emeraude) 5%, var(--canvas)); border-color: color-mix(in srgb, var(--emeraude) 18%, transparent); }
+
+    .ap-label { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 10px; }
+    .ap-card.bad .ap-label  { color: #B03A2E; }
+    .ap-card.good .ap-label { color: var(--emeraude); }
+
+    .ap-list { list-style: none; font-size: 12.5px; color: var(--ink-2); line-height: 1.9; }
+    .ap-list li::before { content: '— '; color: var(--ink-4); }
+
+    /* ── CODE BLOCK ── */
+    .code-block {
+      background: var(--canvas-deep);
+      border: 1px solid var(--canvas-subtle);
+      border-radius: 5px;
+      padding: 24px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 2;
+      color: var(--ink-2);
+    }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 28px; right: 28px;
+      background: var(--ink-1);
+      color: var(--canvas);
+      padding: 11px 18px;
+      border-radius: 4px;
+      font-size: 12.5px;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: all 0.2s cubic-bezier(0.25,1,0.5,1);
+      pointer-events: none;
+      z-index: 600;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--ink-4); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-wordmark">MJ<span>b</span></div>
+    <div class="sb-sub">Brand Identity System</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-group">Fondations</div>
+    <a href="#overview"    class="sb-link active"><span class="dot"></span>Vue d'ensemble</a>
+    <a href="#colors"      class="sb-link"><span class="dot"></span>Couleurs</a>
+    <a href="#typography"  class="sb-link"><span class="dot"></span>Typographie</a>
+    <a href="#spacing"     class="sb-link"><span class="dot"></span>Espacement</a>
+    <a href="#grid"        class="sb-link"><span class="dot"></span>Grille</a>
+
+    <div class="sb-group">Composants</div>
+    <a href="#components"  class="sb-link"><span class="dot"></span>Boutons & Cards</a>
+    <a href="#forms"       class="sb-link"><span class="dot"></span>Formulaires</a>
+    <a href="#data"        class="sb-link"><span class="dot"></span>Données & Mono</a>
+
+    <div class="sb-group">Stratégie</div>
+    <a href="#registers"   class="sb-link"><span class="dot"></span>Registres</a>
+    <a href="#antipatterns"class="sb-link"><span class="dot"></span>Anti-patterns</a>
+  </nav>
+</aside>
+
+<!-- ═══ CONTENT ═══ -->
+<main class="content">
+
+  <!-- ▸ OVERVIEW -->
+  <section id="overview" class="section" data-accent="vermeil">
+    <div class="hero-title">MJ<em>b</em></div>
+    <div style="font-size:15px; color:var(--ink-3); letter-spacing:0.05em; text-transform:uppercase; font-weight:600; margin-bottom:40px;">Personal Brand · v1.0 · 2026</div>
+    <p class="s-lead">Système d'identité visuelle pour une cohérence totale sur tous les supports — newsletters, présentations, dashboards et visuels sociaux.</p>
+    <div class="voice-strip">
+      <div class="voice-pill">Précis</div>
+      <div class="voice-pill">Vivant</div>
+      <div class="voice-pill">Singulier</div>
+    </div>
+    <div class="meta-grid">
+      <div class="meta-card">
+        <div class="meta-label">Profil</div>
+        <div class="meta-value">Étudiant — IT · Marketing · Finance. Design-conscious.</div>
+      </div>
+      <div class="meta-card">
+        <div class="meta-label">Références</div>
+        <div class="meta-value">Apple · Luxury brands · Monocle · Mercury Bank</div>
+      </div>
+      <div class="meta-card">
+        <div class="meta-label">Supports</div>
+        <div class="meta-value">Newsletters · Slides · Dashboards · Visuels</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ▸ COLORS -->
+  <section id="colors" class="section" data-accent="ambre">
+    <span class="s-tag">02 — Couleurs</span>
+    <h2 class="s-title">Palette</h2>
+    <p class="s-lead">Fond crème systématique, encre chaude, trois accents vivants à rôles distincts. Max 2 accents actifs par composition.</p>
+
+    <h3 class="sub">Surfaces & Encre</h3>
+    <div class="swatch-row">
+      <div class="swatch" onclick="copyHex('#F9F5EF','Canvas')">
+        <div class="swatch-block" style="background:#F9F5EF;border-color:#D8D0C6;"><div class="swatch-copied">Copier</div></div>
+        <div class="swatch-name">Canvas</div>
+        <div class="swatch-hex">#F9F5EF</div>
+        <div class="swatch-role">Surface principale</div>
+      </div>
+      <div class="swatch" onclick="copyHex('#F0EAE0','Canvas Deep')">
+        <div class="swatch-block" style="background:#F0EAE0;border-color:#D0C8BC;"><div class="swatch-copied">Copier</div></div>
+        <div class="swatch-name">Canvas Deep</div>
+        <div class="swatch-hex">#F0EAE0</div>
+        <div class="swatch-role">Sections alternées</div>
+      </div>
+      <div class="swatch" onclick="copyHex('#E8E0D4','Canvas Subtle')">
+        <div class="swatch-block" style="background:#E8E0D4;border-color:#C8C0B4;"><div class="swatch-copied">Copier</div></div>
+        <div class="swatch-name">Canvas Subtle</div>
+        <div class="swatch-hex">#E8E0D4</div>
+        <div class="swatch-role">Hover · séparateurs</div>
+      </div>
+      <div class="swatch" onclick="copyHex('#0D0C0B','Ink 1')">
+        <div class="swatch-block" style="background:#0D0C0B;"><div class="swatch-copied">Copier</div></div>
+        <div class="swatch-name">Ink 1</div>
+        <div class="swatch-hex">#0D0C0B</div>
+        <div class="swatch-role">Corps de texte</div>
+      </div>
+      <div class="swatch" onclick="copyHex('#5A5550','Ink 2')">
+        <div class="swatch-block" style="background:#5A5550;"><div class="swatch-copied">Copier</div></div>
+        <div class="swatch-name">Ink 2</div>
+        <div class="swatch-hex">#5A5550</div>
+        <div class="swatch-role">Texte secondaire</div>
+      </div>
+      <div class="swatch" onclick="copyHex('#9E9890','Ink 3')">
+        <div class="swatch-block" style="background:#9E9890;"><div class="swatch-copied">Copier</div></div>
+        <div class="swatch-name">Ink 3</div>
+        <div class="swatch-hex">#9E9890</div>
+        <div class="swatch-role">Captions · meta</div>
+      </div>
+      <div class="swatch" onclick="copyHex('#C8C2BA','Ink 4')">
+        <div class="swatch-block" style="background:#C8C2BA;"><div class="swatch-copied">Copier</div></div>
+        <div class="swatch-name">Ink 4</div>
+        <div class="swatch-hex">#C8C2BA</div>
+        <div class="swatch-role">Bordures</div>
+      </div>
+    </div>
+
+    <h3 class="sub">Accents vivants — Palette MJb</h3>
+    <div style="font-size:13px;color:var(--ink-3);margin-bottom:16px;line-height:1.6;">Les 4 sont disponibles. On en choisit <strong style="color:var(--ink-2);">un seul par composition</strong>, selon le contexte — jamais combinés entre eux.</div>
+    <div class="accent-grid" style="grid-template-columns:repeat(4,1fr);">
+      <div class="accent-card" onclick="copyHex('#C0392B','Vermeil')">
+        <div class="accent-top" style="background:#C0392B;">#C0392B</div>
+        <div class="accent-body">
+          <div class="accent-name">Vermeil</div>
+          <div class="accent-role">Énergie, action, urgence douce — newsletters, CTA fort.</div>
+          <div class="accent-wcag">5.9:1 · AA ✓</div>
+        </div>
+      </div>
+      <div class="accent-card" onclick="copyHex('#1E8449','Émeraude')">
+        <div class="accent-top" style="background:#1E8449;">#1E8449</div>
+        <div class="accent-body">
+          <div class="accent-name">Émeraude</div>
+          <div class="accent-role">Croissance, succès, positif — finance, validations.</div>
+          <div class="accent-wcag">5.3:1 · AA ✓</div>
+        </div>
+      </div>
+      <div class="accent-card" onclick="copyHex('#C49A00','Ambre')">
+        <div class="accent-top" style="background:#C49A00;">#C49A00</div>
+        <div class="accent-body">
+          <div class="accent-name">Ambre</div>
+          <div class="accent-role">Attention, highlight premium — données clés.</div>
+          <div class="accent-wcag">3.6:1 · AA ≥24px</div>
+        </div>
+      </div>
+      <div class="accent-card" onclick="copyHex('#2471A3','Cobalt')">
+        <div class="accent-top" style="background:#2471A3;">#2471A3</div>
+        <div class="accent-body">
+          <div class="accent-name">Cobalt</div>
+          <div class="accent-role">Confiance, précision — présentations, contextes formels.</div>
+          <div class="accent-wcag">4.8:1 · AA ✓</div>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="sub">Règle 60-30-10</h3>
+    <div class="chart-bar">
+      <div class="chart-seg" style="flex:6;background:#F9F5EF;color:#9E9890;border:1px solid #E8E0D4;">60%</div>
+      <div class="chart-seg" style="flex:3;background:#0D0C0B;color:rgba(249,245,239,0.5);">30%</div>
+      <div class="chart-seg chart-accent" style="flex:1;color:rgba(255,255,255,0.9);">10%</div>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#F9F5EF;border:1px solid #C8C2BA;"></div>Canvas 60% — fond dominant</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#0D0C0B;"></div>Ink 30% — texte & structure</div>
+      <div class="legend-item"><div class="legend-dot legend-accent"></div>
+      <div class="legend-dot" style="background:#C0392B;margin-left:-4px;"></div>
+      <div class="legend-dot" style="background:#1E8449;margin-left:-4px;"></div>
+      <div class="legend-dot" style="background:#2471A3;margin-left:-4px;"></div>&nbsp;Accent 10% — 1 selon le contexte</div>
+    </div>
+  </section>
+
+  <!-- ▸ TYPOGRAPHY -->
+  <section id="typography" class="section" data-accent="cobalt">
+    <span class="s-tag">03 — Typographie</span>
+    <h2 class="s-title">Cabinet Grotesk</h2>
+    <p class="s-lead">Rounded humaniste. Terminaisons douces, force au Bold. Une seule famille — cohérence Brand et Product.</p>
+
+    <div class="type-card">
+      <div class="type-meta-row"><span class="tm-name">Hero · 88px</span><span class="tm-spec">800 · −0.035em · lh 0.92</span></div>
+      <div style="font-size:88px;font-weight:800;letter-spacing:-0.035em;line-height:0.92;color:var(--ink-1);">MJb</div>
+    </div>
+    <div class="type-card">
+      <div class="type-meta-row"><span class="tm-name">H1 · 64px</span><span class="tm-spec">800 · −0.028em · lh 1.05</span></div>
+      <div style="font-size:64px;font-weight:800;letter-spacing:-0.028em;line-height:1.05;">Design with intention.</div>
+    </div>
+    <div class="type-card">
+      <div class="type-meta-row"><span class="tm-name">H2 · 48px</span><span class="tm-spec">700 · −0.02em · lh 1.1</span></div>
+      <div style="font-size:48px;font-weight:700;letter-spacing:-0.02em;line-height:1.1;">Précision & caractère</div>
+    </div>
+    <div class="type-card">
+      <div class="type-meta-row"><span class="tm-name">H3 · 36px</span><span class="tm-spec">700 · −0.015em · lh 1.2</span></div>
+      <div style="font-size:36px;font-weight:700;letter-spacing:-0.015em;line-height:1.2;">Identité visuelle cohérente</div>
+    </div>
+    <div class="type-card">
+      <div class="type-meta-row"><span class="tm-name">Subhead · 28px</span><span class="tm-spec">600 · −0.01em · lh 1.3</span></div>
+      <div class="accent-demo" style="font-size:28px;font-weight:600;letter-spacing:-0.01em;line-height:1.3;">Finance · Marketing · Technology</div>
+    </div>
+    <div class="type-card">
+      <div class="type-meta-row"><span class="tm-name">Body · 16px</span><span class="tm-spec">400 · 0 · lh 1.6 · max 65ch</span></div>
+      <div style="font-size:16px;font-weight:400;line-height:1.6;max-width:65ch;">Le design n'est pas une couche appliquée sur le contenu — c'est le langage par lequel le contenu parle. Chaque choix typographique, chaque valeur d'espacement, chaque couleur est un mot dans cette langue.</div>
+    </div>
+    <div class="type-card">
+      <div class="type-meta-row"><span class="tm-name">Caption · 14px</span><span class="tm-spec">400 · ink-3 · lh 1.5</span></div>
+      <div style="font-size:14px;font-weight:400;color:var(--ink-3);">Source : Cabinet Grotesk — Fontshare · MJb v1.0 · Mai 2026</div>
+    </div>
+
+    <h3 class="sub">Graisses disponibles</h3>
+    <div class="weight-block">
+      <div class="weight-row"><span class="weight-tag">400 Regular</span><span style="font-weight:400;">The quick brown fox</span></div>
+      <div class="weight-row"><span class="weight-tag">500 Medium</span><span style="font-weight:500;">The quick brown fox</span></div>
+      <div class="weight-row"><span class="weight-tag">600 SemiBold</span><span style="font-weight:600;">The quick brown fox</span></div>
+      <div class="weight-row"><span class="weight-tag">700 Bold</span><span style="font-weight:700;">The quick brown fox</span></div>
+      <div class="weight-row"><span class="weight-tag">800 ExtraBold</span><span class="accent-demo" style="font-weight:800;">The quick brown fox</span></div>
+    </div>
+
+    <h3 class="sub">Mono · JetBrains Mono</h3>
+    <div class="type-card">
+      <div class="type-meta-row"><span class="tm-name">Data / Tokens</span><span class="tm-spec">JetBrains Mono · 400–600</span></div>
+      <div class="accent-demo" style="font-family:var(--font-mono);font-size:22px;font-weight:600;letter-spacing:0.01em;">€ 12,847.32</div>
+      <div style="font-family:var(--font-mono);font-size:13px;color:var(--ink-3);margin-top:10px;">--vermeil: #C0392B · oklch(45% 0.17 22)</div>
+    </div>
+  </section>
+
+  <!-- ▸ SPACING -->
+  <section id="spacing" class="section" data-accent="emeraude">
+    <span class="s-tag">04 — Espacement</span>
+    <h2 class="s-title">Grille 8 points</h2>
+    <p class="s-lead">Toute valeur est un multiple de 8px. Jamais 13. Jamais 27. La cohérence de la grille crée la cohérence visuelle.</p>
+
+    <div class="type-card">
+      <div class="sp-row"><div class="sp-token">--space-xs</div><div class="sp-val">4px</div><div class="sp-bar-wrap"><div class="sp-bar" style="width:4px;min-width:4px;"></div></div><div class="sp-desc">Intra-icône</div></div>
+      <div class="sp-row"><div class="sp-token">--space-sm</div><div class="sp-val">8px</div><div class="sp-bar-wrap"><div class="sp-bar" style="width:8px;"></div></div><div class="sp-desc">Éléments serrés</div></div>
+      <div class="sp-row"><div class="sp-token">--space-md</div><div class="sp-val">16px</div><div class="sp-bar-wrap"><div class="sp-bar" style="width:16px;"></div></div><div class="sp-desc">Groupe lié</div></div>
+      <div class="sp-row"><div class="sp-token">--space-lg</div><div class="sp-val">24px</div><div class="sp-bar-wrap"><div class="sp-bar" style="width:24px;"></div></div><div class="sp-desc">Entre composants</div></div>
+      <div class="sp-row"><div class="sp-token">--space-xl</div><div class="sp-val">32px</div><div class="sp-bar-wrap"><div class="sp-bar" style="width:32px;"></div></div><div class="sp-desc">Gouttières</div></div>
+      <div class="sp-row"><div class="sp-token">--space-2xl</div><div class="sp-val">48px</div><div class="sp-bar-wrap"><div class="sp-bar" style="width:48px;"></div></div><div class="sp-desc">Padding card</div></div>
+      <div class="sp-row"><div class="sp-token">--space-3xl</div><div class="sp-val">64px</div><div class="sp-bar-wrap"><div class="sp-bar" style="width:64px;"></div></div><div class="sp-desc">Sous-sections</div></div>
+      <div class="sp-row"><div class="sp-token">--space-4xl</div><div class="sp-val">96px</div><div class="sp-bar-wrap"><div class="sp-bar" style="width:96px;"></div></div><div class="sp-desc">Sections · safe-zone</div></div>
+      <div class="sp-row"><div class="sp-token">--space-5xl</div><div class="sp-val">128px</div><div class="sp-bar-wrap"><div class="sp-bar" style="width:128px;"></div></div><div class="sp-desc">Macro Brand</div></div>
+    </div>
+  </section>
+
+  <!-- ▸ GRID -->
+  <section id="grid" class="section" data-accent="cobalt">
+    <span class="s-tag">05 — Grille</span>
+    <h2 class="s-title">12 colonnes</h2>
+    <p class="s-lead">Source : Müller-Brockmann, Grid Systems (1981). Chaque élément snappe aux limites de colonnes.</p>
+
+    <div class="grid-demo">
+      <div style="font-size:11px;color:var(--ink-3);font-family:var(--font-mono);margin-bottom:14px;">12 col · gouttière 32px · marge 96px · slides 1920×1080</div>
+      <div class="g12">
+        <div class="g-col">1</div><div class="g-col">2</div><div class="g-col">3</div>
+        <div class="g-col">4</div><div class="g-col">5</div><div class="g-col">6</div>
+        <div class="g-col">7</div><div class="g-col">8</div><div class="g-col">9</div>
+        <div class="g-col">10</div><div class="g-col">11</div><div class="g-col">12</div>
+      </div>
+      <div style="font-size:11px;color:var(--ink-3);font-family:var(--font-mono);margin:20px 0 10px;">Spans courants</div>
+      <div class="g-spans">
+        <div class="g-block" style="grid-column:span 4;background:var(--vermeil);">4 col · ⅓</div>
+        <div class="g-block" style="grid-column:span 4;background:var(--ambre);opacity:.9;">4 col · ⅓</div>
+        <div class="g-block" style="grid-column:span 4;background:var(--cobalt);opacity:.85;">4 col · ⅓</div>
+        <div class="g-block" style="grid-column:span 6;background:var(--emeraude);">6 col · ½</div>
+        <div class="g-block" style="grid-column:span 6;background:var(--cobalt);opacity:.7;">6 col · ½</div>
+        <div class="g-block" style="grid-column:span 8;background:var(--ink-2);">8 col · ⅔</div>
+        <div class="g-block" style="grid-column:span 4;background:var(--ink-3);">4 col</div>
+        <div class="g-block" style="grid-column:span 12;background:var(--ink-1);font-size:9px;">12 col · plein écran</div>
+      </div>
+    </div>
+
+    <table class="tbl">
+      <thead><tr><th>Support</th><th>Colonnes</th><th>Gouttière</th><th>Marge</th><th>Max-width</th></tr></thead>
+      <tbody>
+        <tr><td style="font-weight:600;">Web / Newsletter</td><td class="r">12</td><td class="mono">24px</td><td class="mono">48px</td><td class="mono">1280px</td></tr>
+        <tr><td style="font-weight:600;">Dashboard</td><td class="r">12</td><td class="mono">16px</td><td class="mono">32px</td><td class="mono">1440px</td></tr>
+        <tr><td style="font-weight:600;">Slides 16:9</td><td class="r">12</td><td class="mono">32px</td><td class="mono">96px</td><td class="mono">1920px</td></tr>
+        <tr><td style="font-weight:600;">Mobile</td><td class="r">4</td><td class="mono">16px</td><td class="mono">16px</td><td class="mono">390px</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ▸ COMPONENTS -->
+  <section id="components" class="section" data-accent="vermeil">
+    <span class="s-tag">06 — Composants</span>
+    <h2 class="s-title">Boutons & Cards</h2>
+    <p class="s-lead">8 états interactifs obligatoires : Default · Hover · Focus · Active · Disabled · Loading · Error · Success.</p>
+
+    <div class="comp-label">Boutons — variantes</div>
+    <div class="btn-row">
+      <button class="btn btn-p">Action primaire</button>
+      <button class="btn btn-s">Secondaire</button>
+      <button class="btn btn-j">Confirmer</button>
+      <button class="btn btn-g">Fantôme</button>
+      <button class="btn btn-p" disabled>Désactivé</button>
+    </div>
+
+    <hr class="div">
+
+    <div class="comp-label">Badges & Tags</div>
+    <div class="badge-row">
+      <span class="badge b-v">Vermeil · Action</span>
+      <span class="badge b-e">Émeraude · Success</span>
+      <span class="badge b-a">Ambre · Highlight</span>
+      <span class="badge b-c">Cobalt · Formel</span>
+      <span class="badge b-n" style="font-family:var(--font-mono);letter-spacing:0.04em;">v1.0.0</span>
+    </div>
+
+    <hr class="div">
+
+    <div class="comp-label">Cards — variation d'accent et de taille</div>
+    <div class="card-row">
+      <div class="card">
+        <div class="card-bar" style="background:var(--vermeil);"></div>
+        <div class="card-title">Finance</div>
+        <div class="card-text">Analyse de portefeuille et allocation d'actifs sur les marchés émergents.</div>
+      </div>
+      <div class="card">
+        <div class="card-bar" style="background:var(--emeraude);"></div>
+        <div class="card-title">Marketing</div>
+        <div class="card-text">Stratégie de contenu et acquisition organique par la valeur.</div>
+      </div>
+      <div class="card">
+        <div class="card-bar" style="background:var(--cobalt);"></div>
+        <div class="card-title">Technology</div>
+        <div class="card-text">Architecture d'outils et automatisation des processus répétitifs.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ▸ FORMS -->
+  <section id="forms" class="section" data-accent="emeraude">
+    <span class="s-tag">07 — Formulaires</span>
+    <h2 class="s-title">États interactifs</h2>
+    <p class="s-lead">Focus ring sur l'accent actif, erreur rouge sémantique, succès Émeraude. Chaque état a une valeur visuelle distincte.</p>
+
+    <div class="input-stack">
+      <div>
+        <label class="inp-label">Default</label>
+        <input type="text" class="inp" placeholder="Entrez une valeur…">
+      </div>
+      <div>
+        <label class="inp-label">Focus (cliquez)</label>
+        <input type="text" class="inp" placeholder="Focus → ring accent actif">
+      </div>
+      <div>
+        <label class="inp-label">Erreur</label>
+        <input type="text" class="inp err" value="valeur incorrecte">
+        <div class="inp-hint err">Ce champ est obligatoire.</div>
+      </div>
+      <div>
+        <label class="inp-label">Succès</label>
+        <input type="text" class="inp ok" value="valeur@correct.io">
+        <div class="inp-hint ok">Email valide.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ▸ DATA -->
+  <section id="data" class="section" data-accent="ambre">
+    <span class="s-tag">08 — Données & Mono</span>
+    <h2 class="s-title">JetBrains Mono</h2>
+    <p class="s-lead">Pour tous les chiffres, montants, codes et tokens. La monospace signale la précision.</p>
+
+    <table class="tbl" style="margin-bottom:40px;">
+      <thead>
+        <tr><th>Asset</th><th>Token</th><th style="text-align:right;">Allocation</th><th style="text-align:right;">Variation</th></tr>
+      </thead>
+      <tbody>
+        <tr><td style="font-weight:600;">Équités globales</td><td class="mono">EQ-GLOBAL</td><td class="r">42.5%</td><td class="r" style="color:var(--emeraude);">+2.3%</td></tr>
+        <tr><td style="font-weight:600;">Obligations</td><td class="mono">FI-MIXED</td><td class="r">28.0%</td><td class="r" style="color:var(--ink-3);">+0.1%</td></tr>
+        <tr><td style="font-weight:600;">Alternatives</td><td class="mono">ALT-MIX</td><td class="r">18.0%</td><td class="r" style="color:#B03A2E;">−1.2%</td></tr>
+        <tr><td style="font-weight:600;">Liquidités</td><td class="mono">CASH</td><td class="r">11.5%</td><td class="r" style="color:var(--ink-3);">+0.0%</td></tr>
+      </tbody>
+    </table>
+
+    <div class="comp-label">Tokens CSS</div>
+    <div class="code-block">
+      <span style="color:var(--ink-3);">/* Canvas */</span><br>
+      <span class="code-prop">--canvas</span>: <span class="accent-demo">#F9F5EF</span>;<br>
+      <span class="code-prop">--canvas-deep</span>: <span class="accent-demo">#F0EAE0</span>;<br><br>
+      <span style="color:var(--ink-3);">/* Accents — 1 actif par composition */</span><br>
+      <span class="code-prop">--vermeil</span>: <span class="accent-demo">#C0392B</span>;<br>
+      <span class="code-prop">--emeraude</span>: <span class="accent-demo">#1E8449</span>;<br>
+      <span class="code-prop">--ambre</span>: <span class="accent-demo">#C49A00</span>;<br>
+      <span class="code-prop">--cobalt</span>: <span class="accent-demo">#2471A3</span>;<br><br>
+      <span style="color:var(--ink-3);">/* Fonts */</span><br>
+      <span class="code-prop">--font-sans</span>: <span style="color:var(--ink-1);">"Cabinet Grotesk", system-ui</span>;<br>
+      <span class="code-prop">--font-mono</span>: <span style="color:var(--ink-1);">"JetBrains Mono", monospace</span>;
+    </div>
+  </section>
+
+  <!-- ▸ REGISTERS -->
+  <section id="registers" class="section" data-accent="vermeil">
+    <span class="s-tag">09 — Registres</span>
+    <h2 class="s-title">Brand vs Product</h2>
+    <p class="s-lead">Deux modes du même système. Le registre se choisit avant de commencer — jamais mixé dans un même support.</p>
+
+    <div class="reg-grid">
+      <div class="reg-card brand">
+        <div class="reg-name">Brand</div>
+        <div class="reg-sub">Newsletters · Visuels · Portfolios</div>
+        <ul class="reg-list">
+          <li>Le design porte la voix</li>
+          <li>Asymétrie intentionnelle</li>
+          <li>1 accent actif (choisi par support)</li>
+          <li>Espacement actif 64–128px</li>
+          <li>Cabinet Grotesk ExtraBold</li>
+          <li>Visuel = aussi important que le texte</li>
+          <li>60% espace blanc minimum (hero)</li>
+        </ul>
+      </div>
+      <div class="reg-card product">
+        <div class="reg-name">Product</div>
+        <div class="reg-sub">Dashboards · Docs · Outils</div>
+        <ul class="reg-list">
+          <li>Le design sert le contenu</li>
+          <li>Grilles prévisibles</li>
+          <li>1 accent Cobalt par défaut</li>
+          <li>Hiérarchie stricte</li>
+          <li>Cabinet Grotesk Medium/Regular</li>
+          <li>Responsive structurel</li>
+          <li>8 états interactifs complets</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="slides-card">
+      <div class="comp-label" style="color:var(--cobalt);">Registre Slides</div>
+      <div style="font-size:15px;font-weight:700;margin-bottom:6px;">Mode Presenter — sparse</div>
+      <div style="font-size:13px;color:var(--ink-2);line-height:1.8;">≤15 mots par slide · 1 idée = 1 slide · 1 accent constant (choisi par deck) · Safe-zone 96px · Wordmark MJb bas-gauche 24px</div>
+    </div>
+  </section>
+
+  <!-- ▸ ANTI-PATTERNS -->
+  <section id="antipatterns" class="section" data-accent="cobalt">
+    <span class="s-tag">10 — Anti-patterns</span>
+    <h2 class="s-title">Ce que MJb n'est pas</h2>
+    <p class="s-lead">Les interdictions défendent l'identité contre la dérive vers le générique.</p>
+
+    <div class="ap-grid">
+      <div class="ap-card bad">
+        <div class="ap-label">Jamais</div>
+        <ul class="ap-list">
+          <li>Gradients violet-bleu (IA générique)</li>
+          <li>Gradient text (background-clip)</li>
+          <li>Glassmorphisme décoratif</li>
+          <li>Bounce / elastic easing</li>
+          <li>Cards identiques icon+titre+texte × n</li>
+          <li>Hero stack centré</li>
+          <li>Les 4 accents utilisés simultanément</li>
+          <li>Valeurs d'espacement arbitraires</li>
+        </ul>
+      </div>
+      <div class="ap-card bad">
+        <div class="ap-label">Polices interdites</div>
+        <ul class="ap-list">
+          <li>Inter · Roboto · Open Sans</li>
+          <li>Space Grotesk · DM Sans</li>
+          <li>Instrument Sans · Plus Jakarta Sans</li>
+          <li>Fraunces · Newsreader · Lora</li>
+          <li>Playfair Display · Cormorant</li>
+          <li>Syne · Crimson · Outfit</li>
+        </ul>
+      </div>
+      <div class="ap-card good">
+        <div class="ap-label">Au lieu de ça</div>
+        <ul class="ap-list">
+          <li>Fond crème #F9F5EF systématique</li>
+          <li>Cabinet Grotesk tracking serré</li>
+          <li>1 seul accent par composition</li>
+          <li>Espacement 8pt partout</li>
+          <li>Asymétrie + hiérarchie forte</li>
+          <li>ease-out-quart pour les animations</li>
+        </ul>
+      </div>
+      <div class="ap-card good">
+        <div class="ap-label">Checklist avant publication</div>
+        <ul class="ap-list">
+          <li>Fond --canvas appliqué ?</li>
+          <li>Cabinet Grotesk pour les titres ?</li>
+          <li>1 seul accent actif ?</li>
+          <li>Espacement multiples de 8 ?</li>
+          <li>Contraste ≥4.5:1 body ?</li>
+          <li>Whitespace ≥40% (Brand/Slides) ?</li>
+          <li>Register cohérent — non mixé ?</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast">Copié ✓</div>
+
+<script>
+  const accentValues = {
+    vermeil:  '#C0392B',
+    emeraude: '#1E8449',
+    ambre:    '#C49A00',
+    cobalt:   '#2471A3'
+  };
+
+  // Active nav on scroll + live accent color for sidebar
+  const sections = document.querySelectorAll('.section');
+  const links = document.querySelectorAll('.sb-link');
+
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const a = document.querySelector(`.sb-link[href="#${e.target.id}"]`);
+        if (a) a.classList.add('active');
+
+        // Update sidebar accent color
+        const accent = e.target.dataset.accent || 'vermeil';
+        const hex = accentValues[accent] || accentValues.vermeil;
+        document.documentElement.style.setProperty('--active-accent', hex);
+      }
+    });
+  }, { rootMargin: '-15% 0px -75% 0px' });
+
+  sections.forEach(s => io.observe(s));
+
+  // Smooth scroll
+  links.forEach(l => l.addEventListener('click', e => {
+    e.preventDefault();
+    const t = document.querySelector(l.getAttribute('href'));
+    if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
+
+  // Copy hex
+  function copyHex(hex, name) {
+    navigator.clipboard.writeText(hex).then(() => {
+      const t = document.getElementById('toast');
+      t.textContent = `${name} ${hex} copié ✓`;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2000);
+    });
+  }
+</script>
+</body>
+</html>
